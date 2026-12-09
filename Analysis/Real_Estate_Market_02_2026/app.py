@@ -498,7 +498,7 @@ st.caption("Dot color indicates verdict. Dot size reflects buy-win percentage.")
 
 df_map = prov_view.dropna(subset=["lat", "lon"]).copy()
 
-fig_map = px.scatter_mapbox(
+fig_map = px.scatter_map(
     df_map, lat="lat", lon="lon", color="Verdict",
     color_discrete_map=COLOR_MAP,
     size=df_map["pct_buy"].clip(0.05, 1) * 100, size_max=22,
@@ -508,7 +508,7 @@ fig_map = px.scatter_mapbox(
                 "Internet Rent \u20ac/sqm Feb 2026": ":.1f",
                 "Price-to-Rent Ratio": ":.1f", "lat": False, "lon": False},
     labels={"pct_buy": "Buy Win %", "Monthly_RE_sqm": "Mortgage \u20ac/sqm/mo"},
-    mapbox_style="carto-positron", zoom=4.8, center={"lat": 42.0, "lon": 12.5},
+    map_style="carto-positron", zoom=4.8, center={"lat": 42.0, "lon": 12.5},
     height=560,
 )
 fig_map.update_layout(
@@ -519,7 +519,7 @@ fig_map.update_layout(
         font=dict(family="Inter, sans-serif", size=12),
     ),
 )
-st.plotly_chart(fig_map, use_container_width=True)
+st.plotly_chart(fig_map, width="stretch")
 
 
 # ═══════════════════════════════════════════════════
@@ -552,7 +552,7 @@ with col_a:
     )
     fig_sc.update_xaxes(tickangle=-30, gridcolor="#f1f5f9", linecolor="#e2e8f0")
     fig_sc.update_yaxes(range=[0, 100], gridcolor="#f1f5f9", linecolor="#e2e8f0")
-    st.plotly_chart(fig_sc, use_container_width=True)
+    st.plotly_chart(fig_sc, width="stretch")
 
 with col_b:
     scatter_df = prov_pct.copy()
@@ -579,7 +579,7 @@ with col_b:
         **CHART_LAYOUT,
         title="Buy Win % — Best vs. Worst Scenario",
     )
-    st.plotly_chart(fig_scat, use_container_width=True)
+    st.plotly_chart(fig_scat, width="stretch")
 
 
 # ═══════════════════════════════════════════════════
@@ -617,7 +617,7 @@ if n_flip > 0:
 
     pct_cols = [c for c in df_flip_disp.columns if c not in ["Province", "Sigla", "Region"]]
     st.dataframe(df_flip_disp.style.map(color_pct, subset=pct_cols),
-                 use_container_width=True, height=min(400, 50 + 35 * n_flip))
+                 width="stretch", height=min(400, 50 + 35 * n_flip))
 
 
 # ═══════════════════════════════════════════════════
@@ -643,14 +643,14 @@ if selected_size != "All":
     st.markdown(f"**{nb}** provinces favor BUY, **{nr}** favor RENT for {selected_size} properties.")
 
     sm = sv.dropna(subset=["lat", "lon"])
-    fig_sm = px.scatter_mapbox(
+    fig_sm = px.scatter_map(
         sm, lat="lat", lon="lon", color="Verdict", color_discrete_map=COLOR_MAP,
         size=sm["pct_buy"].clip(0.05, 1) * 100, size_max=20,
         hover_name="Province", hover_data={"pct_buy": ":.1%", "Regione": True, "lat": False, "lon": False},
-        mapbox_style="carto-positron", zoom=4.8, center={"lat": 42.0, "lon": 12.5}, height=450,
+        map_style="carto-positron", zoom=4.8, center={"lat": 42.0, "lon": 12.5}, height=450,
     )
     fig_sm.update_layout(margin=dict(l=0, r=0, t=0, b=0))
-    st.plotly_chart(fig_sm, use_container_width=True)
+    st.plotly_chart(fig_sm, width="stretch")
 
 
 # ═══════════════════════════════════════════════════
@@ -670,7 +670,7 @@ with col1:
         title="Avg Sale Price by Region (\u20ac/m\u00b2)",
         yaxis_title="", xaxis_title="\u20ac/m\u00b2",
     )
-    st.plotly_chart(fig_rp, use_container_width=True)
+    st.plotly_chart(fig_rp, width="stretch")
 
 with col2:
     rptr = prov_view.groupby("Regione")["Price-to-Rent Ratio"].mean().reset_index()
@@ -686,7 +686,7 @@ with col2:
         title="Price-to-Rent Ratio by Region",
         yaxis_title="",
     )
-    st.plotly_chart(fig_ptr, use_container_width=True)
+    st.plotly_chart(fig_ptr, width="stretch")
 
 
 # ═══════════════════════════════════════════════════
@@ -715,7 +715,7 @@ fig_rc.update_layout(
     **CHART_LAYOUT,
     title="Scraped vs Internet Rent (\u20ac/sqm/month)",
 )
-st.plotly_chart(fig_rc, use_container_width=True)
+st.plotly_chart(fig_rc, width="stretch")
 
 
 # ═══════════════════════════════════════════════════
@@ -738,14 +738,14 @@ show_cols = ["Province", "Regione", "% Buy", "Avg Sale \u20ac/sqm",
 
 with tab1:
     bb = ranking[ranking["Verdict"] == "BUY"].sort_values("pct_buy", ascending=False).head(15)
-    st.dataframe(bb[show_cols].style.format(fmt, na_rep="\u2014"), use_container_width=True)
+    st.dataframe(bb[show_cols].style.format(fmt, na_rep="\u2014"), width="stretch")
 
 with tab2:
     br = ranking[ranking["Verdict"] == "RENT"].sort_values("pct_buy").head(15)
     if len(br) == 0:
         st.info("No provinces favor renting under this scenario.")
     else:
-        st.dataframe(br[show_cols].style.format(fmt, na_rep="\u2014"), use_container_width=True)
+        st.dataframe(br[show_cols].style.format(fmt, na_rep="\u2014"), width="stretch")
 
 with tab3:
     def hl(val):
@@ -757,7 +757,7 @@ with tab3:
                 "Avg Rent \u20ac/sqm/month", "Monthly_RE_sqm", "Internet Rent \u20ac/sqm Feb 2026",
                 "Price-to-Rent Ratio", "N Sale", "N Rent"]
     st.dataframe(full[all_cols].style.map(hl, subset=["Verdict"]).format(fmt, na_rep="\u2014"),
-                 use_container_width=True, height=600)
+                 width="stretch", height=600)
 
 
 # Footer
